@@ -3,7 +3,7 @@ package dataStructures;
 import dataStructures.exceptions.EmptyQueueException;
 import dataStructures.exceptions.FullQueueException;
 
-class QueueInArray<E> implements Queue<E> {
+public class QueueInArray<E> implements Queue<E> {
 
     // Default capacity of the stack.
     static final int DEFAULTCAPACITY = 1000;
@@ -32,17 +32,27 @@ class QueueInArray<E> implements Queue<E> {
     }
 
     @Override
-    public void enqueue(E element) {
-        elements.addLast(element);
+public void enqueue(E element) {
+    if (size() == capacity) {
+        throw new FullQueueException();
     }
+    elements.addLast(element);
+}
 
-    @Override
-    public E peek() {
-        return elements.getLast();
+@Override
+public E peek() {
+    if (isEmpty()) {
+        throw new EmptyQueueException();
     }
+    return elements.getFirst();
+}
 
-    @Override
-    public E dequeue() {
-        return elements.removeLast();
+@Override
+public E dequeue() {
+    if (isEmpty()) {
+        throw new EmptyQueueException();
     }
+    return elements.removeFirst();
+}
+
 }

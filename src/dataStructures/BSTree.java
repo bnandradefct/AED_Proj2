@@ -1,4 +1,6 @@
 package dataStructures;
+import dataStructures.Map.Entry;
+
 
 import dataStructures.exceptions.EmptyMapException;
 import java.io.IOException;
@@ -14,7 +16,8 @@ import java.io.ObjectOutputStream;
  *
  * Space complexity: O(n), where n is the number of entries in the tree.
  */
-public class BSTree<K extends Comparable<K>, V> extends BTree> implements SortedMap<K, V> {
+public class BSTree<K extends Comparable<K>, V> extends BTree<Entry<K, V>> implements SortedMap<K, V> {
+
     /**
      * Comparator
      */
@@ -80,7 +83,7 @@ public class BSTree<K extends Comparable<K>, V> extends BTree> implements Sorted
     public Entry<K, V> minEntry() {
         if (isEmpty())
             throw new EmptyMapException();
-        return furtherLeftElement().getElement();
+        return (Entry<K, V>) furtherLeftElement().getElement();
     }
 
     /**
@@ -96,7 +99,7 @@ public class BSTree<K extends Comparable<K>, V> extends BTree> implements Sorted
     public Entry<K, V> maxEntry() {
         if (isEmpty())
             throw new EmptyMapException();
-        return furtherRightElement().getElement();
+        return (Entry<K, V>) furtherRightElement().getElement();
     }
 
     /**
