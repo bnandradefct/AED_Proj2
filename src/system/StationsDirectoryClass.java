@@ -136,7 +136,7 @@ public class StationsDirectoryClass implements StationsDirectory, Serializable {
         if (hasJourney(id)) {
             return false;
         }
-        JourneyClass journey = new JourneyClass(id, insertionCounter++);
+        JourneyClass journey = new JourneyClass(id, insertionCounter++, stopsData.size());
         Iterator<String> it = stopsData.iterator();
         int index = 0;
         while (it.hasNext()) {
@@ -173,7 +173,7 @@ public class StationsDirectoryClass implements StationsDirectory, Serializable {
 
         journeysMap.remove(journeyId.toLowerCase());
 
-        Iterator<Stop> it = journey.getStops().iterator();
+        Iterator<Stop> it = journey.stopsIterator();
         while (it.hasNext()) {
             Stop stop = it.next();
             stop.getStation().removeDeparture(journey);
@@ -181,22 +181,22 @@ public class StationsDirectoryClass implements StationsDirectory, Serializable {
         return true;
     }
 
+
     /**
-     * Finds the identifier of the earliest direct journey from origin to
-     * destination at or after the passenger's arrival time.
+     * Finds the earliest direct journey from origin to destination at or after
+     * the passenger's arrival time.
      *
-     * @param originName the origin station name
-     * @param destName the destination station name
+     * @param originName    the origin station name
+     * @param destName      the destination station name
      * @param passengerTime the passenger's arrival time at the origin station
-     * @return the identifier of the best matching journey, or null if none is
-     * available
-     *
-     * Time complexity: - Best case: O(1) when either station does not exist -
-     * Worst case: O(n), where n is the number of journeys departing from the
-     * origin station
+     * @return the ticket of the best matching journey, or null if none is available
+     * <p>
+     * Time complexity:
+     * - Best case: O(log n) when the first journey at or after the time reaches the destination
+     * - Worst case: O(n), where n is the number of journeys departing from the origin station
      */
     @Override
-    public String findJourney(String originName, String destName, Time passengerTime) {
+    public Ticket findJourney(String originName, String destName, Time passengerTime) {
         Station origin = getStation(originName);
         Station dest = getStation(destName);
         if (origin == null || dest == null) {
@@ -206,7 +206,7 @@ public class StationsDirectoryClass implements StationsDirectory, Serializable {
         Journey bestJourney = null;
         Time bestDepTime = null;
 
-        Iterator<Journey> it = origin.getDepartures().iterator();
+        Iterator<Journey> it = origin.departuresIterator();
         while (it.hasNext()) {
             Journey j = it.next();
             Stop origStop = j.getStop(origin);
@@ -226,7 +226,7 @@ public class StationsDirectoryClass implements StationsDirectory, Serializable {
         if (bestJourney == null) {
             return null;
         }
-        return bestJourney.getId();
+        return new Ticket(bestJourney.getId(), originName, bestDepTime, destName, passengerTime, countStopsBetween(bestJourney.getId(), originName, destName));
     }
 
     /**
@@ -257,7 +257,7 @@ public class StationsDirectoryClass implements StationsDirectory, Serializable {
         Time bestArrTime = null;
         Time bestDepTime = null;
 
-        Iterator<Journey> it = origin.getDepartures().iterator();
+        Iterator<Journey> it = origin.departuresIterator();
         while (it.hasNext()) {
             Journey j = it.next();
             if (j.stopsAt(dest)) {
@@ -390,11 +390,11 @@ public class StationsDirectoryClass implements StationsDirectory, Serializable {
             Station cur = queue.dequeue();
             int curIdx = cur.getOrderInLine();
             int d = journeysUsed[curIdx];
-            Iterator<Journey> jIt = cur.getDepartures().iterator();
+            Iterator<Journey> jIt = cur.departuresIterator();
 
             while (jIt.hasNext()) {
                 Journey j = jIt.next();
-                Iterator<Stop> sIt = j.getStops().iterator();
+                Iterator<Stop> sIt = j.stopsIterator();
                 boolean afterCur = false;
 
                 while (sIt.hasNext()) {

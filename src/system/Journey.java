@@ -1,5 +1,6 @@
 package system;
 
+import dataStructures.Iterator;
 import dataStructures.List;
 import java.io.Serializable;
 
@@ -9,7 +10,7 @@ import java.io.Serializable;
  * @author Bernardo Andrade 68024; Rodrigo Pinheiro 69067
  * @version 1.0
  */
-public interface Journey extends Serializable {
+public interface Journey extends Serializable, Comparable<Journey> {
 
     /**
      * Returns the unique identifier of the journey.
@@ -26,11 +27,11 @@ public interface Journey extends Serializable {
     int getInsertionOrder();
 
     /**
-     * Returns the ordered list of stops made by this journey.
+     * Returns the ordered iterator of stops made by this journey.
      *
      * @return list of stops
      */
-    List<Stop> getStops();
+    Iterator<Stop> stopsIterator();
 
     /**
      * Checks whether this journey stops at the specified station.
@@ -56,4 +57,5 @@ public interface Journey extends Serializable {
      * @return the number of stops between origin and destination, or -1 if either stop is missing
      */
     int countStopsBetween(Station origin, Station destination);
+
 }

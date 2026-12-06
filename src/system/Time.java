@@ -12,7 +12,7 @@ import java.io.Serializable;
  */
 public class Time implements Serializable, Comparable<Time> {
     private static final long serialVersionUID = 1L;
-    private final int minutesSinceMidnight;
+    protected final int minutesSinceMidnight;
 
     /**
      * Constructs a Time instance from minutes elapsed since midnight.

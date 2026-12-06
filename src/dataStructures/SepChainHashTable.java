@@ -21,9 +21,9 @@ public class SepChainHashTable<K,V> extends HashTable<K,V> {
 
     static final float IDEAL_LOAD_FACTOR = 0.75f;
     static final float MAX_LOAD_FACTOR = 0.9f;
-    private static final int NUMCOLLISION = 3;
+    protected static final int NUMCOLLISION = 3;
 
-    private transient Set<Entry<K,V>>[] table;
+    protected transient Set<Entry<K,V>>[] table;
 
     /**
      * Constructs an empty SepChainHashTable with the default capacity.
@@ -61,7 +61,7 @@ public class SepChainHashTable<K,V> extends HashTable<K,V> {
      * - Worst case: O(n), where n is the allocated table array size
      */
     @SuppressWarnings("unchecked")
-    private Set<Entry<K,V>>[] createTable(int capacity){
+    protected Set<Entry<K,V>>[] createTable(int capacity){
         Set<Entry<K,V>>[] aux;
         int arraySize = HashTable.nextPrime((int) (capacity / IDEAL_LOAD_FACTOR));
         maxSize = (int)(arraySize * MAX_LOAD_FACTOR);
@@ -78,7 +78,8 @@ public class SepChainHashTable<K,V> extends HashTable<K,V> {
      * - Best case: O(n) when entries are evenly distributed, where n is the number of entries in the table
      * - Worst case: O(n^2) in case of hash collisions, where n is the number of entries in the table
      */
-    private void rehash() {
+    protected void rehash() {
+        /*
         Set<Entry<K,V>>[] oldTable = table;
         table = createTable(oldTable.length * 2);
         currentSize = 0;
@@ -90,6 +91,15 @@ public class SepChainHashTable<K,V> extends HashTable<K,V> {
                     put(e.key(), e.value());
                 }
             }
+        }
+
+         */
+        Iterator<Entry<K,V>> it = iterator();
+        table = createTable(table.length * 2);
+        currentSize = 0;
+        while (it.hasNext()) {
+            Entry<K,V> e = it.next();
+            put(e.key(), e.value());
         }
     }
 

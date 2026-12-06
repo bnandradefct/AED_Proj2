@@ -53,32 +53,17 @@ public class Main {
             CommandType cmd = CommandType.fromString(normalCmd);
 
             switch (cmd) {
-                case HELP:
-                    executeHelp();
-                    break;
-                case ADD_JOURNEY:
-                    executeAddJourney(in, directory);
-                    break;
-                case FIND_JOURNEY:
-                    executeFindJourney(in, directory);
-                    break;
-                case FIND_JOURNEY_MIN_STOPS:
-                    executeFindJourneyMinStops(in, directory);
-                    break;
-                case REMOVE_JOURNEY:
-                    executeRemoveJourney(in, directory);
-                    break;
-                case MIN_TRANSFERS:
-                    executeMinTransfers(in, directory);
-                    break;
-                case QUIT:
-                    saveDirectory(directory);
-                    executeQuit();
+                case HELP -> executeHelp();
+                case ADD_JOURNEY -> executeAddJourney(in, directory);
+                case FIND_JOURNEY -> executeFindJourney(in, directory);
+                case FIND_JOURNEY_MIN_STOPS -> executeFindJourneyMinStops(in, directory);
+                case REMOVE_JOURNEY -> executeRemoveJourney(in, directory);
+                case MIN_TRANSFERS -> executeMinTransfers(in, directory);
+                case QUIT -> {
+                    executeQuit(directory);
                     running = false;
-                    break;
-                case UNKNOWN:
-                default:
-                    break;
+                }
+                case UNKNOWN ->{ }
             }
         }
         in.close();
@@ -367,7 +352,8 @@ public class Main {
      *
      * Time complexity: - Best case: O(1) - Worst case: O(1)
      */
-    private static void executeQuit() {
+    private static void executeQuit(StationsDirectory directory) {
+        saveDirectory(directory);
         System.out.println("Transportation network saved.");
         System.out.println("Goodbye.");
     }

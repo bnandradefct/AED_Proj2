@@ -3,6 +3,7 @@ package system;
 import dataStructures.DoublyLinkedList;
 import dataStructures.Iterator;
 import dataStructures.List;
+import dataStructures.SinglyLinkedList;
 
 /**
  * Implementation of a railway line Station.
@@ -12,11 +13,12 @@ import dataStructures.List;
  *
  * Space complexity: O(n), where n is the number of journeys registered at this station.
  */
-public class StationClass implements Station {
+class StationClass implements Station {
     private static final long serialVersionUID = 1L;
-    private final String name;
-    private final int orderInLine;
-    private final List<Journey> departures;
+    protected final String name;
+    protected final String lowerName;
+    protected final int orderInLine;
+    protected final List<Journey> departures;
 
     /**
      * Constructs a new StationClass with the given name and position in the line.
@@ -30,8 +32,9 @@ public class StationClass implements Station {
      */
     public StationClass(String name, int orderInLine) {
         this.name = name;
+        this.lowerName = name.toLowerCase();
         this.orderInLine = orderInLine;
-        this.departures = new DoublyLinkedList<Journey>();
+        this.departures = new SinglyLinkedList<>();
     }
 
     /**
@@ -59,16 +62,18 @@ public class StationClass implements Station {
     public int getOrderInLine() { return orderInLine; }
 
     /**
-     * Returns the list of journeys that stop at or depart from this station.
+     * Returns an iterator over the journeys departing from this station.
      *
-     * @return list of journeys serving this station
+     * @return iterator of departing journeys, in departure order
      *
      * Time complexity:
      * - Best case: O(1)
-     * - Worst case: O(1)
+     * - Worst case: O(log n), where n is the number of departures
      */
     @Override
-    public List<Journey> getDepartures() { return departures; }
+    public Iterator<Journey> departuresIterator() {
+        return departures.iterator();
+    }
 
     /**
      * Registers a journey as serving this station.
@@ -104,5 +109,40 @@ public class StationClass implements Station {
             }
             idx++;
         }
+    }
+
+    /**
+     * Two stations are equal when their names are equal, ignoring case.
+     *
+     * @param obj the object to compare with
+     * @return true if obj is a station with the same name
+     *
+     * Time complexity:
+     * - Best case: O(1)
+     * - Worst case: O(m), where m is the length of the name
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof StationClass)) {
+            return false;
+        }
+        return lowerName.equals(((StationClass) obj).lowerName);
+    }
+
+    /**
+     * Hash code consistent with equals (case-insensitive name).
+     *
+     * @return the hash code
+     *
+     * Time complexity:
+     * - Best case: O(m)
+     * - Worst case: O(m), where m is the length of the name
+     */
+    @Override
+    public int hashCode() {
+        return lowerName.hashCode();
     }
 }

@@ -1,5 +1,6 @@
 package system;
 
+import dataStructures.Iterator;
 import dataStructures.List;
 import java.io.Serializable;
 
@@ -26,11 +27,12 @@ public interface Station extends Serializable {
     int getOrderInLine();
 
     /**
-     * Returns the list of journeys that stop at or depart from this station.
+     * Returns an iterator over the journeys that depart from this station,
+     * ordered by departure time and then by insertion order.
      *
-     * @return list of journeys serving this station
+     * @return iterator of departing journeys
      */
-    List<Journey> getDepartures();
+    Iterator<Journey> departuresIterator();
 
     /**
      * Registers a journey as serving this station.

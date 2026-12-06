@@ -77,13 +77,13 @@ public interface StationsDirectory extends Serializable {
      * Finds the identifier of the earliest direct journey from origin to
      * destination at or after the passenger's arrival time.
      *
-     * @param originName the origin station name
-     * @param destName the destination station name
+     * @param originName    the origin station name
+     * @param destName      the destination station name
      * @param passengerTime the passenger's arrival time at the origin station
      * @return the identifier of the best matching journey, or null if none is
      * available
      */
-    String findJourney(String originName, String destName, Time passengerTime);
+    Ticket findJourney(String originName, String destName, Time passengerTime);
 
     /**
      * Finds the identifier of the direct journey with the minimum number of

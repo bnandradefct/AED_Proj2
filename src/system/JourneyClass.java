@@ -1,9 +1,6 @@
 package system;
 
-import dataStructures.DoublyLinkedList;
-import dataStructures.List;
-import dataStructures.Map;
-import dataStructures.SepChainHashTable;
+import dataStructures.*;
 
 /**
  * Implementation of a Journey along the railway line.
@@ -13,12 +10,12 @@ import dataStructures.SepChainHashTable;
  *
  * Space complexity: O(n), where n is the number of stops in the journey.
  */
-public class JourneyClass implements Journey {
+class JourneyClass implements Journey {
     private static final long serialVersionUID = 1L;
-    private final String id;
-    private final int insertionOrder;
-    private final List<Stop> stops;
-    private final Map<String, Stop> stopsMap;
+    protected final String id;
+    protected final int insertionOrder;
+    protected final List<Stop> stops;
+    protected final Map<Station, Stop> stopsMap;
 
     /**
      * Constructs a new JourneyClass with the given identifier and insertion order.
@@ -30,11 +27,11 @@ public class JourneyClass implements Journey {
      * - Best case: O(1)
      * - Worst case: O(1)
      */
-    public JourneyClass(String id, int insertionOrder) {
+    public JourneyClass(String id, int insertionOrder, int numStops) {
         this.id = id;
         this.insertionOrder = insertionOrder;
-        this.stops = new DoublyLinkedList<Stop>();
-        this.stopsMap = new SepChainHashTable<String, Stop>();
+        this.stops = new SinglyLinkedList<Stop>();
+        this.stopsMap = new SepChainHashTable<Station, Stop>(numStops);
     }
 
     /**
@@ -48,7 +45,7 @@ public class JourneyClass implements Journey {
      */
     public void addStop(Stop stop) {
         stops.addLast(stop);
-        stopsMap.put(stop.getStation().getName().toLowerCase(), stop);
+        stopsMap.put(stop.getStation(), stop);
     }
 
     /**
@@ -80,17 +77,17 @@ public class JourneyClass implements Journey {
     }
 
     /**
-     * Returns the ordered list of stops made by this journey.
+     * Returns an iterator over the stops of this journey, in travel order.
      *
-     * @return list of stops
+     * @return iterator of stops
      *
      * Time complexity:
      * - Best case: O(1)
      * - Worst case: O(1)
      */
     @Override
-    public List<Stop> getStops() { 
-      return stops; 
+    public Iterator<Stop> stopsIterator() {
+        return stops.iterator();
     }
 
     /**
@@ -105,7 +102,7 @@ public class JourneyClass implements Journey {
      */
     @Override
     public boolean stopsAt(Station station) {
-        return stopsMap.get(station.getName().toLowerCase()) != null;
+        return stopsMap.get(station) != null;
     }
 
     /**
@@ -120,7 +117,7 @@ public class JourneyClass implements Journey {
      */
     @Override
     public Stop getStop(Station station) {
-        return stopsMap.get(station.getName().toLowerCase());
+        return stopsMap.get(station);
     }
 
     /**
@@ -140,5 +137,55 @@ public class JourneyClass implements Journey {
         Stop sDest = getStop(destination);
         if (sOrig == null || sDest == null) return -1;
         return sDest.getStopIndex() - sOrig.getStopIndex();
+    }
+
+    /**
+     * Compares this journey with another by insertion order (older first).
+     *
+     * @param other the other journey
+     * @return negative, zero or positive as this journey was added before, is the same as, or was added after other
+     *
+     * Time complexity:
+     * - Best case: O(1)
+     * - Worst case: O(1)
+     */
+    @Override
+    public int compareTo(Journey other) {
+        return Integer.compare(insertionOrder, other.getInsertionOrder());
+    }
+
+    /**
+     * Two journeys are equal when their identifiers are equal, ignoring case.
+     *
+     * @param obj the object to compare with
+     * @return true if obj is a journey with the same identifier
+     *
+     * Time complexity:
+     * - Best case: O(1)
+     * - Worst case: O(m), where m is the length of the identifier
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Journey)) {
+            return false;
+        }
+        return id.equalsIgnoreCase(((Journey) obj).getId());
+    }
+
+    /**
+     * Hash code consistent with equals (case-insensitive identifier).
+     *
+     * @return the hash code
+     *
+     * Time complexity:
+     * - Best case: O(m)
+     * - Worst case: O(m), where m is the length of the identifier
+     */
+    @Override
+    public int hashCode() {
+        return id.toLowerCase().hashCode();
     }
 }
