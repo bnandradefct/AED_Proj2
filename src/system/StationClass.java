@@ -1,15 +1,14 @@
 package system;
 
-import dataStructures.DoublyLinkedList;
+import dataStructures.AVLTree;
 import dataStructures.Iterator;
-import dataStructures.List;
-import dataStructures.SinglyLinkedList;
+import dataStructures.SortedMap;
 
 /**
  * Implementation of a railway line Station.
  *
  * @author Bernardo Andrade 68024; Rodrigo Pinheiro 69067
- * @version 1.0
+ * @version 1.1
  *
  * Space complexity: O(n), where n is the number of journeys registered at this station.
  */
@@ -18,7 +17,7 @@ class StationClass implements Station {
     protected final String name;
     protected final String lowerName;
     protected final int orderInLine;
-    protected final List<Journey> departures;
+    protected final SortedMap<DepartureKey, Journey> departures;
 
     /**
      * Constructs a new StationClass with the given name and position in the line.
@@ -27,14 +26,14 @@ class StationClass implements Station {
      * @param orderInLine the 0-based order of the station along the line
      *
      * Time complexity:
-     * - Best case: O(1)
-     * - Worst case: O(1)
+     * - Best case: O(m)
+     * - Worst case: O(m), where m is the length of the station name
      */
     public StationClass(String name, int orderInLine) {
         this.name = name;
         this.lowerName = name.toLowerCase();
         this.orderInLine = orderInLine;
-        this.departures = new SinglyLinkedList<>();
+        this.departures = new AVLTree<>();
     }
 
     /**
@@ -47,7 +46,9 @@ class StationClass implements Station {
      * - Worst case: O(1)
      */
     @Override
-    public String getName() { return name; }
+    public String getName() {
+        return name;
+    }
 
     /**
      * Returns the sequential position of the station along the line.
@@ -59,20 +60,23 @@ class StationClass implements Station {
      * - Worst case: O(1)
      */
     @Override
-    public int getOrderInLine() { return orderInLine; }
+    public int getOrderInLine() {
+        return orderInLine;
+    }
 
     /**
-     * Returns an iterator over the journeys departing from this station.
+     * Returns an iterator over the journeys departing from this station,
+     * ordered by departure time and then by insertion order.
      *
      * @return iterator of departing journeys, in departure order
      *
      * Time complexity:
-     * - Best case: O(1)
-     * - Worst case: O(log n), where n is the number of departures
+     * - Best case: O(1) when the station has no departures or the root has no left child
+     * - Worst case: O(log n), where n is the number of departures at this station
      */
     @Override
     public Iterator<Journey> departuresIterator() {
-        return departures.iterator();
+        return departures.values();
     }
 
     /**
@@ -81,33 +85,33 @@ class StationClass implements Station {
      * @param journey the journey to add
      *
      * Time complexity:
-     * - Best case: O(1)
-     * - Worst case: O(1)
+     * - Best case: O(1) when the departures tree is empty
+     * - Worst case: O(log n + log k), where n is the number of departures at this station
+     *   and k is the number of stops in the journey
      */
     @Override
     public void addDeparture(Journey journey) {
-        departures.addLast(journey);
+        Time dep = journey.getStop(this).getDepartureTime();
+        if (dep != null) {
+            departures.put(new DepartureKey(dep, journey.getInsertionOrder()), journey);
+        }
     }
 
     /**
-     * Removes a journey from this station's departures list.
+     * Removes a journey from this station's departures collection.
      *
      * @param journey the journey to remove
      *
      * Time complexity:
-     * - Best case: O(1) when the journey is at the head of the departures list
-     * - Worst case: O(n) when the journey is at the tail or absent, where n is the number of departures at this station
+     * - Best case: O(1) when the departures tree is empty
+     * - Worst case: O(log n + log k), where n is the number of departures at this station
+     *   and k is the number of stops in the journey
      */
     @Override
     public void removeDeparture(Journey journey) {
-        Iterator<Journey> it = departures.iterator();
-        int idx = 0;
-        while (it.hasNext()) {
-            if (it.next().getId().equalsIgnoreCase(journey.getId())) {
-                departures.remove(idx);
-                return;
-            }
-            idx++;
+        Time dep = journey.getStop(this).getDepartureTime();
+        if (dep != null) {
+            departures.remove(new DepartureKey(dep, journey.getInsertionOrder()));
         }
     }
 
@@ -126,10 +130,10 @@ class StationClass implements Station {
         if (this == obj) {
             return true;
         }
-        if (!(obj instanceof StationClass)) {
+        if (!(obj instanceof StationClass other)) {
             return false;
         }
-        return lowerName.equals(((StationClass) obj).lowerName);
+        return lowerName.equals(other.lowerName);
     }
 
     /**
@@ -138,7 +142,7 @@ class StationClass implements Station {
      * @return the hash code
      *
      * Time complexity:
-     * - Best case: O(m)
+     * - Best case: O(1) once cached by String
      * - Worst case: O(m), where m is the length of the name
      */
     @Override

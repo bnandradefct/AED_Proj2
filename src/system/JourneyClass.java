@@ -6,7 +6,7 @@ import dataStructures.*;
  * Implementation of a Journey along the railway line.
  *
  * @author Bernardo Andrade 68024; Rodrigo Pinheiro 69067
- * @version 1.0
+ * @version 1.1
  *
  * Space complexity: O(n), where n is the number of stops in the journey.
  */
@@ -15,23 +15,22 @@ class JourneyClass implements Journey {
     protected final String id;
     protected final int insertionOrder;
     protected final List<Stop> stops;
-    protected final Map<Station, Stop> stopsMap;
 
     /**
      * Constructs a new JourneyClass with the given identifier and insertion order.
      *
      * @param id the journey identifier
      * @param insertionOrder the chronological insertion index
+     * @param numStops the expected number of stops
      *
      * Time complexity:
      * - Best case: O(1)
-     * - Worst case: O(1)
+     * - Worst case: O(n), where n is the expected number of stops (allocation of the underlying array)
      */
     public JourneyClass(String id, int insertionOrder, int numStops) {
         this.id = id;
         this.insertionOrder = insertionOrder;
-        this.stops = new SinglyLinkedList<Stop>();
-        this.stopsMap = new SepChainHashTable<Station, Stop>(numStops);
+        this.stops = new ArrayClass<Stop>(numStops);
     }
 
     /**
@@ -41,11 +40,10 @@ class JourneyClass implements Journey {
      *
      * Time complexity:
      * - Best case: O(1)
-     * - Worst case: O(n) when rehashing occurs, where n is the number of stops in the journey
+     * - Worst case: O(n) when array resizing occurs, where n is the number of stops in the journey
      */
     public void addStop(Stop stop) {
         stops.addLast(stop);
-        stopsMap.put(stop.getStation(), stop);
     }
 
     /**
@@ -58,8 +56,8 @@ class JourneyClass implements Journey {
      * - Worst case: O(1)
      */
     @Override
-    public String getId() { 
-      return id; 
+    public String getId() {
+        return id;
     }
 
     /**
@@ -72,8 +70,8 @@ class JourneyClass implements Journey {
      * - Worst case: O(1)
      */
     @Override
-    public int getInsertionOrder() { 
-      return insertionOrder; 
+    public int getInsertionOrder() {
+        return insertionOrder;
     }
 
     /**
@@ -91,33 +89,79 @@ class JourneyClass implements Journey {
     }
 
     /**
-     * Checks whether this journey stops at the specified station.
+     * Returns the number of stops made by this journey.
+     *
+     * @return the number of stops
+     *
+     * Time complexity:
+     * - Best case: O(1)
+     * - Worst case: O(1)
+     */
+    @Override
+    public int getNumStops() {
+        return stops.size();
+    }
+
+    /**
+     * Returns the stop at the given 0-based position of the journey.
+     *
+     * @param index the 0-based stop index
+     * @return the stop at that position
+     *
+     * Time complexity:
+     * - Best case: O(1)
+     * - Worst case: O(1)
+     */
+    @Override
+    public Stop getStopAt(int index) {
+        return stops.get(index);
+    }
+
+    /**
+     * Checks whether this journey stops at the specified station using binary search
+     * over the stops ordered by line position.
      *
      * @param station the station to check
      * @return true if the journey stops at the station, false otherwise
      *
      * Time complexity:
-     * - Best case: O(1)
-     * - Worst case: O(n) in case of hash collisions, where n is the number of stops in the journey
+     * - Best case: O(1) when the station is at the middle stop
+     * - Worst case: O(log n), where n is the number of stops in the journey
      */
     @Override
     public boolean stopsAt(Station station) {
-        return stopsMap.get(station) != null;
+        return getStop(station) != null;
     }
 
     /**
-     * Returns the stop information for the specified station.
+     * Returns the stop information for the specified station using binary search
+     * over the stops ordered by line position.
      *
      * @param station the station to retrieve the stop for
      * @return the Stop at the station, or null if the journey does not stop there
      *
      * Time complexity:
-     * - Best case: O(1)
-     * - Worst case: O(n) in case of hash collisions, where n is the number of stops in the journey
+     * - Best case: O(1) when the station is at the middle stop
+     * - Worst case: O(log n), where n is the number of stops in the journey
      */
     @Override
     public Stop getStop(Station station) {
-        return stopsMap.get(station);
+        int target = station.getOrderInLine();
+        int low = 0;
+        int high = stops.size() - 1;
+        while (low <= high) {
+            int mid = (low + high) >>> 1;
+            Stop s = stops.get(mid);
+            int order = s.getStation().getOrderInLine();
+            if (order == target) {
+                return s;
+            } else if (order < target) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        return null;
     }
 
     /**
@@ -128,8 +172,8 @@ class JourneyClass implements Journey {
      * @return the number of stops between origin and destination, or -1 if either stop is missing
      *
      * Time complexity:
-     * - Best case: O(1)
-     * - Worst case: O(n) in case of hash collisions, where n is the number of stops in the journey
+     * - Best case: O(1) when both stations are found at the middle stop
+     * - Worst case: O(log n), where n is the number of stops in the journey
      */
     @Override
     public int countStopsBetween(Station origin, Station destination) {

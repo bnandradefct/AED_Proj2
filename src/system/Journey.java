@@ -1,14 +1,13 @@
 package system;
 
 import dataStructures.Iterator;
-import dataStructures.List;
 import java.io.Serializable;
 
 /**
  * Journey interface representing a scheduled vehicle run along the railway line.
  *
  * @author Bernardo Andrade 68024; Rodrigo Pinheiro 69067
- * @version 1.0
+ * @version 1.1
  */
 public interface Journey extends Serializable, Comparable<Journey> {
 
@@ -32,6 +31,21 @@ public interface Journey extends Serializable, Comparable<Journey> {
      * @return list of stops
      */
     Iterator<Stop> stopsIterator();
+
+    /**
+     * Returns the number of stops made by this journey.
+     *
+     * @return the number of stops
+     */
+    int getNumStops();
+
+    /**
+     * Returns the stop at the given 0-based position of the journey.
+     *
+     * @param index the 0-based stop index (0 <= index < getNumStops())
+     * @return the stop at that position
+     */
+    Stop getStopAt(int index);
 
     /**
      * Checks whether this journey stops at the specified station.

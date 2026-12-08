@@ -74,60 +74,35 @@ public interface StationsDirectory extends Serializable {
     boolean removeJourney(String journeyId);
 
     /**
-     * Finds the identifier of the earliest direct journey from origin to
-     * destination at or after the passenger's arrival time.
+     * Finds the earliest direct journey from origin to destination at or after
+     * the passenger's arrival time.
      *
-     * @param originName    the origin station name
-     * @param destName      the destination station name
+     * @param originName the origin station name
+     * @param destName the destination station name
      * @param passengerTime the passenger's arrival time at the origin station
-     * @return the identifier of the best matching journey, or null if none is
-     * available
+     * @return a Ticket for the best matching journey, or null if none is available
      */
     Ticket findJourney(String originName, String destName, Time passengerTime);
 
     /**
-     * Finds the identifier of the direct journey with the minimum number of
-     * stops within a given departure time interval.
+     * Finds the direct journey with the minimum number of stops within a given
+     * departure time interval.
      *
      * @param originName the origin station name
      * @param destName the destination station name
      * @param minTime the minimum departure time
      * @param maxTime the maximum departure time
-     * @return the identifier of the best matching journey, or null if none is
-     * available
+     * @return a Ticket for the best matching journey, or null if none is available
      */
-    String findJourneyMinStops(String originName, String destName, Time minTime, Time maxTime);
+    Ticket findJourneyMinStops(String originName, String destName, Time minTime, Time maxTime);
 
     /**
-     * Returns the formatted departure or arrival time of a journey at a given
-     * station.
+     * Determines the minimum number of transfers required to travel from the
+     * origin station to the destination station.
      *
-     * @param id the journey identifier
-     * @param name the station name
-     * @param departure true to retrieve the departure time, false for the
-     * arrival time
-     * @return the formatted HH:mm time string
-     */
-    String getTime(String id, String name, boolean departure);
-
-    /**
-     * Counts the number of stops between an origin station and a destination
-     * station for a given journey.
-     *
-     * @param id the journey identifier
      * @param origin the origin station name
-     * @param dest the destination station name
-     * @return the number of stops between origin and destination
+     * @param destination the destination station name
+     * @return the minimum number of transfers, or -1 if the destination is unreachable
      */
-    int countStopsBetween(String id, String origin, String dest);
-
-    /**
-     * Returns the station name with its original line capitalization.
-     *
-     * @param name the station name to look up
-     * @return the original station name, or null if not found
-     */
-    String getStationName(String name);
-
     int getMinTransfers(String origin, String destination);
 }

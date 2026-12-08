@@ -1,4 +1,3 @@
-
 import dataStructures.List;
 import dataStructures.SinglyLinkedList;
 import java.io.File;
@@ -32,10 +31,10 @@ public class Main {
      * @param args command-line arguments where args[0] optionally specifies the
      * line definition file
      *
-     * Time complexity: - Best case: O(1) when no line definition or
-     * serialization file exists - Worst case: O(c * (n + m)), where c is the
-     * number of commands, n is stops per journey, and m is departures per
-     * station
+     * Time complexity:
+     * - Best case: O(1) when no line definition or serialization file exists
+     * - Worst case: O(c * (s + j * k)), where c is the number of commands,
+     * s is the number of stations, j is journeys, and k is average stops per journey
      */
     public static void main(String[] args) {
         StationsDirectory directory = loadDirectory(args);
@@ -63,7 +62,7 @@ public class Main {
                     executeQuit(directory);
                     running = false;
                 }
-                case UNKNOWN ->{ }
+                case UNKNOWN -> { }
             }
         }
         in.close();
@@ -77,9 +76,10 @@ public class Main {
      * @param args command-line arguments
      * @return the initialized or restored StationsDirectory
      *
-     * Time complexity: - Best case: O(1) when neither file exists - Worst case:
-     * O(s + j * k) when deserializing a saved network, where s is stations, j
-     * is journeys, and k is average stops per journey
+     * Time complexity:
+     * - Best case: O(1) when neither file exists
+     * - Worst case: O(s + j * k) when deserializing a saved network, where s is stations,
+     * j is journeys, and k is average stops per journey
      */
     private static StationsDirectory loadDirectory(String[] args) {
         File file = new File(DATA_FILE);
@@ -122,9 +122,9 @@ public class Main {
      *
      * @param directory the StationsDirectory to persist
      *
-     * Time complexity: - Best case: O(n) when no journeys are stored, where n
-     * is the number of stations - Worst case: O(s + j * k), where s is
-     * stations, j is journeys, and k is average stops per journey
+     * Time complexity:
+     * - Best case: O(s) when no journeys are stored, where s is the number of stations
+     * - Worst case: O(s + j * k), where s is stations, j is journeys, and k is average stops per journey
      */
     private static void saveDirectory(StationsDirectory directory) {
         try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(DATA_FILE))) {
@@ -137,7 +137,9 @@ public class Main {
     /**
      * Displays the list of available commands and their descriptions.
      *
-     * Time complexity: - Best case: O(1) - Worst case: O(1)
+     * Time complexity:
+     * - Best case: O(1)
+     * - Worst case: O(1)
      */
     private static void executeHelp() {
         System.out.println("addJourney: Inserts a new journey into the transportation network.");
@@ -156,9 +158,9 @@ public class Main {
      * @param in the input Scanner
      * @param directory the StationsDirectory
      *
-     * Time complexity: - Best case: O(n) when the journey ID already exists,
-     * where n is the number of stops read - Worst case: O(n + m) when rehashing
-     * occurs, where n is stops and m is total registered journeys
+     * Time complexity:
+     * - Best case: O(n) when the journey ID already exists, where n is the number of stops read
+     * - Worst case: O(n * log d + m) when rehashing occurs, where n is stops, d is departures per station, and m is total journeys
      */
     private static void executeAddJourney(Scanner in, StationsDirectory directory) {
         if (!in.hasNextLine()) {
@@ -170,7 +172,7 @@ public class Main {
         }
         int n = Integer.parseInt(in.nextLine().trim());
 
-        List<String> stops = new SinglyLinkedList<String>();
+        List<String> stops = new SinglyLinkedList<>();
 
         for (int i = 0; i < n; i++) {
             String stationName = in.nextLine().trim();
@@ -204,8 +206,9 @@ public class Main {
      * @param in the input Scanner
      * @param directory the StationsDirectory
      *
-     * Time complexity: - Best case: O(1) when input validation failsƒ - Worst
-     * case: O(n), where n is the number of journeys serving the origin station
+     * Time complexity:
+     * - Best case: O(1) when input validation fails
+     * - Worst case: O(d), where d is the number of journeys serving the origin station
      */
     private static void executeFindJourney(Scanner in, StationsDirectory directory) {
         String origin = in.nextLine().trim();
@@ -228,11 +231,11 @@ public class Main {
             return;
         }
 
-        String j = directory.findJourney(origin, dest, passengerTime);
-        if (j == null) {
+        Ticket ticket = directory.findJourney(origin, dest, passengerTime);
+        if (ticket == null) {
             System.out.println("No direct journey is available.");
         } else {
-            printJourney(j, origin, dest, directory);
+            printTicket(ticket);
         }
     }
 
@@ -243,8 +246,9 @@ public class Main {
      * @param in the input Scanner
      * @param directory the StationsDirectory
      *
-     * Time complexity: - Best case: O(1) when input validation fails - Worst
-     * case: O(n), where n is the number of journeys serving the origin station
+     * Time complexity:
+     * - Best case: O(1) when input validation fails
+     * - Worst case: O(d), where d is the number of journeys serving the origin station
      */
     private static void executeFindJourneyMinStops(Scanner in, StationsDirectory directory) {
         String origin = in.nextLine().trim();
@@ -279,33 +283,30 @@ public class Main {
             return;
         }
 
-        String j = directory.findJourneyMinStops(origin, dest, minTime, maxTime);
-        if (j == null) {
+        Ticket ticket = directory.findJourneyMinStops(origin, dest, minTime, maxTime);
+        if (ticket == null) {
             System.out.println("No direct journey is available.");
         } else {
-            printJourney(j, origin, dest, directory);
-            System.out.println("Stops: " + directory.countStopsBetween(j, origin, dest));
+            printTicket(ticket);
+            System.out.println("Stops: " + ticket.stops());
         }
     }
 
     /**
-     * Prints the formatted details of a selected journey between two stations.
+     * Prints the formatted details of a selected journey ticket.
      *
-     * @param id the journey identifier
-     * @param origin the departure station name
-     * @param dest the arrival station name
-     * @param dir the StationsDirectory
+     * @param ticket the Ticket containing the journey details
      *
-     * Time complexity: - Best case: O(1) - Worst case: O(s + j + k) in case of
-     * hash collisions, where s is the number of stations, j is the number of
-     * journeys, and k is the number of stops in the journey
+     * Time complexity:
+     * - Best case: O(1)
+     * - Worst case: O(1)
      */
-    private static void printJourney(String id, String origin, String dest, StationsDirectory dir) {
-        System.out.println("Journey: " + id);
-        System.out.println("Departure station: " + dir.getStationName(origin));
-        System.out.println("Departure time: " + dir.getTime(id, origin, true));
-        System.out.println("Arrival station: " + dir.getStationName(dest));
-        System.out.println("Arrival time: " + dir.getTime(id, dest, false));
+    private static void printTicket(Ticket ticket) {
+        System.out.println("Journey: " + ticket.journeyId());
+        System.out.println("Departure station: " + ticket.origin());
+        System.out.println("Departure time: " + ticket.departureTime());
+        System.out.println("Arrival station: " + ticket.destination());
+        System.out.println("Arrival time: " + ticket.arrivalTime());
     }
 
     /**
@@ -315,10 +316,10 @@ public class Main {
      * @param in the input Scanner
      * @param directory the StationsDirectory
      *
-     * Time complexity: - Best case: O(1) when the journey does not exist -
-     * Worst case: O(n * m + k), where n is the number of stops in the journey,
-     * m is the average departures per station, and k is the total number of
-     * registered journeys
+     * Time complexity:
+     * - Best case: O(1) when the journey does not exist
+     * - Worst case: O(n * log d + k), where n is the number of stops in the journey,
+     * d is departures per station, and k is the total number of registered journeys
      */
     private static void executeRemoveJourney(Scanner in, StationsDirectory directory) {
         String journeyId = in.nextLine().trim();
@@ -329,9 +330,20 @@ public class Main {
         }
     }
 
+    /**
+     * Reads origin and destination stations, validates them, and prints the
+     * minimum number of transfers required to travel between them.
+     *
+     * @param in the input Scanner
+     * @param directory the StationsDirectory
+     *
+     * Time complexity:
+     * - Best case: O(1) when input validation fails
+     * - Worst case: O(s + j * k), where s is stations, j is journeys, and k is average stops per journey
+     */
     private static void executeMinTransfers(Scanner in, StationsDirectory directory) {
-        String origin = in.nextLine();
-        String destination = in.nextLine();
+        String origin = in.nextLine().trim();
+        String destination = in.nextLine().trim();
 
         if (!directory.hasStation(origin) || !directory.hasStation(destination)) {
             System.out.println("Invalid station.");
@@ -348,9 +360,13 @@ public class Main {
     }
 
     /**
-     * Prints the termination messages upon exiting the application.
+     * Saves the transportation network and prints the termination messages.
      *
-     * Time complexity: - Best case: O(1) - Worst case: O(1)
+     * @param directory the StationsDirectory to persist
+     *
+     * Time complexity:
+     * - Best case: O(s)
+     * - Worst case: O(s + j * k)
      */
     private static void executeQuit(StationsDirectory directory) {
         saveDirectory(directory);
