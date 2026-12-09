@@ -25,7 +25,7 @@ class BreadthIterator<E> implements Iterator<E> {
      */
     public BreadthIterator(BTNode<E> root) {
         this.root = root;
-        this.queue = new DoublyLinkedList<>();
+        this.queue = new SinglyLinkedList<>();
         rewind();
     }
 

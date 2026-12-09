@@ -14,10 +14,10 @@ import dataStructures.SortedMap;
  */
 class StationClass implements Station {
     private static final long serialVersionUID = 1L;
-    protected final String name;
-    protected final String lowerName;
-    protected final int orderInLine;
-    protected final SortedMap<DepartureKey, Journey> departures;
+    private final String name;
+    private final String lowerName;
+    private final int orderInLine;
+    private final SortedMap<DepartureKey, Journey> departures;
 
     /**
      * Constructs a new StationClass with the given name and position in the line.

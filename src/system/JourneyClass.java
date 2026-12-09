@@ -12,9 +12,9 @@ import dataStructures.*;
  */
 class JourneyClass implements Journey {
     private static final long serialVersionUID = 1L;
-    protected final String id;
-    protected final int insertionOrder;
-    protected final List<Stop> stops;
+    private final String id;
+    private final int insertionOrder;
+    private final List<Stop> stops;
 
     /**
      * Constructs a new JourneyClass with the given identifier and insertion order.

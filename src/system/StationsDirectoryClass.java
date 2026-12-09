@@ -22,6 +22,9 @@ public class StationsDirectoryClass implements StationsDirectory, Serializable {
 
     private static final long serialVersionUID = 2L;
 
+    private static final int INITIAL_STATIONS_CAPACITY = 100;
+    private static final int INITIAL_JOURNEYS_CAPACITY = 100;
+
     private transient List<Station> lineStations;
     private transient Map<String, Station> stationsMap;
     private transient Map<String, Journey> journeysMap;
@@ -35,9 +38,9 @@ public class StationsDirectoryClass implements StationsDirectory, Serializable {
      * - Worst case: O(1)
      */
     public StationsDirectoryClass() {
-        this.lineStations = new DoublyLinkedList<>();
-        this.stationsMap = new SepChainHashTable<>();
-        this.journeysMap = new SepChainHashTable<>();
+        this.lineStations = new SinglyLinkedList<>();
+        this.stationsMap = new SepChainHashTable<>(INITIAL_STATIONS_CAPACITY);
+        this.journeysMap = new SepChainHashTable<>(INITIAL_JOURNEYS_CAPACITY);
         this.insertionCounter = 0;
     }
 
@@ -456,7 +459,7 @@ public class StationsDirectoryClass implements StationsDirectory, Serializable {
         in.defaultReadObject();
 
         int numStations = in.readInt();
-        lineStations = new DoublyLinkedList<>();
+        lineStations = new SinglyLinkedList<>();
         stationsMap = new SepChainHashTable<>(Math.max(11, numStations));
         Station[] stations = new Station[numStations];
         for (int i = 0; i < numStations; i++) {

@@ -10,10 +10,10 @@ package system;
  */
 class StopClass implements Stop {
     private static final long serialVersionUID = 1L;
-    protected final Station station;
-    protected final Time arrivalTime;
-    protected final Time departureTime;
-    protected final int stopIndex;
+    private final Station station;
+    private final Time arrivalTime;
+    private final Time departureTime;
+    private final int stopIndex;
 
     /**
      * Constructs a new StopClass.
